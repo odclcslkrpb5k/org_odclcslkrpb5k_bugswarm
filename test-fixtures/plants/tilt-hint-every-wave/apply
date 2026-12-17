@@ -1,0 +1,1 @@
+sed -i 's/due(it) \&\& (it != Hint.TILT || after.wave == 1)/due(it)/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hints.kt

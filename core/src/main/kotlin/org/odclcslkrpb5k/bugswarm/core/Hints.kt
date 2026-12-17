@@ -9,15 +9,17 @@ enum class Hint(
     /** Ticks without doing it, where it would help, before its hint comes back (or 0: never). */
     val stuckTicks: Long,
 ) {
-    /** Tilt the tablet to steer (learned by seconds of steering). */
-    TILT(TILT_LEARNED, TILT_STUCK),
+    /**
+     * Tilt the tablet to steer (learned by seconds of steering): only in the first wave, and never
+     * back once learned (coming back whenever she held still, it flashed up at random).
+     */
+    TILT(TILT_LEARNED, 0L),
 
     /** Hold a finger anywhere to fire (learned by shots). */
     FIRE(FIRE_LEARNED, FIRE_STUCK),
 }
 
 private const val TILT_LEARNED = 5
-private val TILT_STUCK = Field.ticks(8f)
 private const val FIRE_LEARNED = 10
 private val FIRE_STUCK = Field.ticks(6f)
 
@@ -61,7 +63,7 @@ class Hints {
         }
         if (after.fired > before.fired) did(Hint.FIRE)
         for (h in Hint.entries) since[h.ordinal]++
-        showing = Hint.entries.firstOrNull { due(it) }
+        showing = Hint.entries.firstOrNull { due(it) && (it != Hint.TILT || after.wave == 1) }
     }
 
     private fun did(h: Hint) {

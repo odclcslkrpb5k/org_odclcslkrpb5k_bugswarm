@@ -1,0 +1,1 @@
+sed -i 's/TILT(TILT_LEARNED, 0L),/TILT(TILT_LEARNED, 8L * 60),/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hints.kt

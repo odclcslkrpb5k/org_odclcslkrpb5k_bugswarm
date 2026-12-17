@@ -36,6 +36,23 @@ class HintsTest :
             s.hints.showing shouldNotBe Hint.FIRE
         }
 
+        "the tilt hint shows only in the first wave, and never comes back once learned" {
+            val s = Session(1, firstWave = 2)
+            s.play()
+            repeat(20 * Field.RATE.toInt()) { s.step(Controls(firing = true)) }
+            check(s.hints.learned[Hint.TILT.ordinal] == 0) { "tilt learned without steering" }
+            (s.hints.showing == Hint.TILT) shouldBe false
+            val learned = Session(1)
+            learned.hints.learned[Hint.TILT.ordinal] = Hint.TILT.learnedAfter
+            learned.play()
+            var shown = false
+            repeat(40 * Field.RATE.toInt()) {
+                learned.step(Controls(firing = true))
+                if (learned.hints.showing == Hint.TILT) shown = true
+            }
+            shown shouldBe false
+        }
+
         "a learned hint comes back when she seems stuck, and a reset forgets it all" {
             val s = Session(1)
             Hint.entries.forEach { s.hints.learned[it.ordinal] = it.learnedAfter }
