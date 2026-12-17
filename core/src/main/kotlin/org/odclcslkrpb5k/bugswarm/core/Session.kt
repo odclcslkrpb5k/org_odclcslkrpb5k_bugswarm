@@ -14,11 +14,11 @@ enum class Mode {
  * learned ([hints]). Everything lives here and nowhere else (Crossing's looping-goal bug: a
  * screen's own copy was written back over this).
  */
-class Session(val seed: Long) {
+class Session(val seed: Long, firstWave: Int = 1) {
     var mode: Mode = Mode.START
         private set
 
-    var game: Game = Game.start(seed)
+    var game: Game = Game.start(seed, firstWave)
         private set
 
     val hints: Hints = Hints()

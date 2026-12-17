@@ -99,7 +99,7 @@ class GameTest :
             val g = run(Game.start(11), 4 * SECOND, { Controls() })
             val bubbled =
                 g.copy(
-                    power = Power(PowerKind.BUBBLE, g.tick + 100),
+                    powers = Powers(bubbleUntil = g.tick + 100),
                     seeds = listOf(Seed(g.x, Field.SHIP_Y + 0.1f, 0f)),
                 )
             val h = bubbled.step(Controls())
@@ -135,20 +135,101 @@ class GameTest :
             val drop = g.drops.single()
             g = g.copy(x = drop.x)
             var n = 0
-            while (g.power == null && n++ < 10 * SECOND) g = g.step(Controls())
-            g.power?.kind shouldBe drop.kind
+            while (!g.has(drop.kind) && n++ < 10 * SECOND) g = g.step(Controls())
+            g.has(drop.kind) shouldBe true
             g = run(g, Hits.POWER_TICKS + 1, { Controls() })
-            g.power shouldBe null
+            g.has(drop.kind) shouldBe false
         }
 
-        "a spread fires three at a time; a drone fires beside her" {
+        "power-ups add up: a sidekick with rapid fire fires rapidly too; spread and rapid both" {
             val g = run(Game.start(8), 4 * SECOND, { Controls() })
-            val spread =
-                g.copy(power = Power(PowerKind.SPREAD, g.tick + 100)).step(Controls(firing = true))
-            spread.shots.size shouldBe 3
-            val drone =
-                g.copy(power = Power(PowerKind.DRONE, g.tick + 100)).step(Controls(firing = true))
-            drone.shots.size shouldBe 2
+            // Shots in one volley, and volleys in a second.
+            fun volley(p: Powers): Int =
+                g.copy(powers = p, shots = emptyList(), nextShot = 0)
+                    .step(Controls(firing = true))
+                    .shots
+                    .size
+            fun rate(p: Powers): Int =
+                run(g.copy(powers = p), SECOND, { Controls(firing = true) }).fired - g.fired
+            val sidekick = Powers().take(PowerKind.DRONE, g.tick)
+            val rapid = sidekick.take(PowerKind.RAPID, g.tick)
+            val all = rapid.take(PowerKind.SPREAD, g.tick)
+            volley(Powers()) shouldBe 1
+            volley(sidekick) shouldBe 2
+            volley(all) shouldBe 6
+            check(rate(rapid) >= 2 * rate(sidekick) - 1) {
+                "rapid ${rate(rapid)}, plain ${rate(sidekick)}"
+            }
+            rate(all) shouldBe rate(rapid)
+        }
+
+        "each sidekick taken is another (up to four, each on its own time); a second bubble starts afresh" {
+            val g = run(Game.start(8), 4 * SECOND, { Controls() })
+            var p = Powers()
+            repeat(3) { k -> p = p.take(PowerKind.DRONE, g.tick + k * SECOND) }
+            val three = g.copy(powers = p)
+            three.sidekicks.size shouldBe 3
+            three.sidekicks.toSet().size shouldBe 3
+            check(three.sidekicks.all { it in 0f..Field.WIDTH }) { "${three.sidekicks}" }
+            repeat(3) { p = p.take(PowerKind.DRONE, g.tick) }
+            g.copy(powers = p).sidekicks.size shouldBe Powers.MOST_SIDEKICKS
+            val later =
+                g.copy(
+                    tick = g.tick + Game.POWER_TICKS + SECOND / 2,
+                    powers =
+                        Powers().let { q ->
+                            q.take(PowerKind.DRONE, g.tick).take(PowerKind.DRONE, g.tick + SECOND)
+                        },
+                )
+            later.sidekicks.size shouldBe 1
+            val bubble = Powers().take(PowerKind.BUBBLE, 0).take(PowerKind.BUBBLE, 5 * SECOND)
+            bubble.bubbleUntil shouldBe 5 * SECOND + Game.POWER_TICKS
+            val edge = g.copy(x = Field.SHIP_EDGE, powers = Powers().take(PowerKind.DRONE, g.tick))
+            check(edge.sidekicks.single() > edge.x) { "a sidekick off the left edge" }
+        }
+
+        "a queen flinches when hit, her plates fly off, and at half strength she grows angry" {
+            var g = run(Progress.begin(Game(1), 4), 5 * SECOND, { Controls() })
+            val q = g.bugs.first { it.kind.boss }
+            g =
+                g.copy(
+                    bugs = listOf(q),
+                    shots = listOf(Shot(q.x, q.y)),
+                    nextLaunch = Long.MAX_VALUE,
+                )
+            g = g.step(Controls())
+            g.bugs.single().hitAt shouldBe g.tick - 1
+            g.pops.single().plate shouldBe q.plates - 1
+            val calm = q.copy(plates = 0)
+            val angry = calm.copy(hits = calm.kind.hits / 2)
+            calm.angry shouldBe false
+            angry.angry shouldBe true
+            fun launchGap(b: Bug): Long {
+                val h =
+                    g.copy(bugs = listOf(b.copy(flying = Flying.HOME)), nextLaunch = g.tick)
+                        .step(Controls())
+                return h.nextLaunch - g.tick
+            }
+            check(launchGap(angry) < launchGap(calm)) { "an angry queen attacks no faster" }
+        }
+
+        "a queen's blast outlasts a pop, and the next wave waits for it" {
+            val blast = Pop(BugKind.ARMORED_QUEEN, 8f, 8f, 0)
+            check(blast.lasts > Pop(BugKind.MOTH, 8f, 8f, 0).lasts)
+            var g = run(Progress.begin(Game(1), 4), 5 * SECOND, { Controls() })
+            val q = g.bugs.first { it.kind.boss }.copy(plates = 0, hits = 1)
+            g =
+                g.copy(
+                        bugs = listOf(q),
+                        shots = listOf(Shot(q.x, q.y)),
+                        nextLaunch = Long.MAX_VALUE,
+                    )
+                    .step(Controls())
+            (Happened.BOSS_DOWN in g.heard) shouldBe true
+            g = run(g, 3 * SECOND, { Controls() })
+            g.wave shouldBe 4
+            g = run(g, 2 * SECOND, { Controls() })
+            g.wave shouldBe 5
         }
 
         "divers come back to their places; the swarm never steps down near her" {

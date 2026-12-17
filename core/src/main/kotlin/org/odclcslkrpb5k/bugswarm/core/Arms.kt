@@ -2,8 +2,8 @@ package org.odclcslkrpb5k.bugswarm.core
 
 /**
  * Her ship: steered by tilt along the bottom, leaning into its moves; held, it fires steadily (a
- * spread three at a time, rapid fire twice as often, a helper drone firing beside her). Shots,
- * seeds and power-ups move on, and are gone off the screen.
+ * spread three at a time, rapid fire twice as often, sidekicks beside her firing the same way).
+ * Shots, seeds and power-ups move on, and are gone off the screen.
  */
 internal object Arms {
     fun steer(g: Game, c: Controls): Game {
@@ -16,25 +16,29 @@ internal object Arms {
     fun fire(g: Game, c: Controls): Game {
         if (!c.firing || g.tick < g.nextShot) return g
         val nose = Field.SHIP_Y + NOSE
-        val main =
-            if (g.has(PowerKind.SPREAD))
-                listOf(Shot(g.x, nose, -SPREAD_VX), Shot(g.x, nose), Shot(g.x, nose, SPREAD_VX))
-            else listOf(Shot(g.x, nose))
-        val drone =
-            if (g.has(PowerKind.DRONE)) listOf(Shot(droneX(g), nose - DRONE_BACK)) else emptyList()
+        val spread = g.has(PowerKind.SPREAD)
+        val sidekicks = g.sidekicks.flatMap { volley(it, nose - SIDEKICK_BACK, spread) }
         val every = if (g.has(PowerKind.RAPID)) RAPID_EVERY else EVERY
-        return g.copy(
-                shots = g.shots + main + drone,
-                nextShot = g.tick + every,
-                fired = g.fired + 1,
-            )
+        val shots = g.shots + volley(g.x, nose, spread) + sidekicks
+        return g.copy(shots = shots, nextShot = g.tick + every, fired = g.fired + 1)
             .hear(Happened.FIRED)
     }
 
-    /** Where her helper drone flies: beside her on the left, or the right near the left edge. */
-    fun droneX(g: Game): Float {
-        val left = g.x - DRONE_GAP
-        return if (left < Field.SHIP_EDGE) g.x + DRONE_GAP else left
+    /** One ship's shots from ([x], [y]): three fanned with a spread, else one. */
+    private fun volley(x: Float, y: Float, spread: Boolean): List<Shot> =
+        if (spread) listOf(Shot(x, y, -SPREAD_VX), Shot(x, y), Shot(x, y, SPREAD_VX))
+        else listOf(Shot(x, y))
+
+    /**
+     * Where sidekick [i] flies: left of her, right, further left, further right; one that would be
+     * off the screen flies on her other side instead.
+     */
+    fun sidekickX(g: Game, i: Int): Float {
+        val side = if (i % 2 == 0) -1f else 1f
+        val gap = SIDEKICK_GAP * (1 + i / 2)
+        val x = g.x + side * gap
+        val inside = x in SIDEKICK_EDGE..Field.WIDTH - SIDEKICK_EDGE
+        return if (inside) x else g.x - side * gap
     }
 
     fun move(g: Game): Game =
@@ -59,8 +63,9 @@ internal object Arms {
     private const val SPREAD_VX = 3f
     private val EVERY = Field.ticks(0.2f)
     private val RAPID_EVERY = Field.ticks(0.1f)
-    const val DRONE_GAP: Float = 1.3f
-    private const val DRONE_BACK = 0.3f
+    const val SIDEKICK_GAP: Float = 1.2f
+    private const val SIDEKICK_BACK = 0.3f
+    private const val SIDEKICK_EDGE = 0.4f
     const val SEED_SPEED: Float = 3.6f
     private const val DROP_SPEED = 2.2f
     private const val OFF = 0.5f

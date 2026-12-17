@@ -1,0 +1,1 @@
+sed -i 's/PowerKind.SPREAD -> copy(spreadUntil = until)/PowerKind.SPREAD -> Powers(spreadUntil = until)/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Game.kt

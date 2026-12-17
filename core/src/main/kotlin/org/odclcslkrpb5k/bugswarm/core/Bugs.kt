@@ -92,7 +92,13 @@ data class Bug(
     val fromY: Float = y,
     val aimX: Float = x,
     val fired: Boolean = false,
+    val hitAt: Long = NEVER,
+    val sway: Float = 0f,
 ) {
+    /** A queen at half her strength or less: she sways and attacks faster. */
+    val angry: Boolean
+        get() = kind.boss && hits * 2 <= kind.hits
+
     /** Moved to ([nx], [ny]), heading the way it moved (or still, as it was). */
     fun to(nx: Float, ny: Float): Bug {
         val dx = nx - x
@@ -104,9 +110,19 @@ data class Bug(
     companion object {
         /** Facing down the screen, at her. */
         const val DOWN: Float = (-Math.PI / 2).toFloat()
+
+        /** Not hit yet. */
+        const val NEVER: Long = -1_000L
         private const val STILL = 1e-6f
     }
 }
 
-/** A popped bug, for the sparkles and coins drawn where it was, [at] the tick it popped. */
-data class Pop(val kind: BugKind, val x: Float, val y: Float, val at: Long)
+/**
+ * A popped bug, for the sparkles and coins drawn where it was, [at] the tick it popped; or, with a
+ * [plate] (its number, from 0), a queen's armour plate shot off and flying away. A queen's own pop
+ * is her blast, and lasts longer.
+ */
+data class Pop(val kind: BugKind, val x: Float, val y: Float, val at: Long, val plate: Int = -1) {
+    val lasts: Long
+        get() = if (kind.boss && plate < 0) Progress.BLAST_TICKS else Progress.POP_TICKS
+}

@@ -27,10 +27,9 @@ object Progress {
     }
 
     private fun expire(g: Game): Game {
-        val p = g.power
         return g.copy(
-            pops = g.pops.filter { g.tick - it.at < POP_TICKS },
-            power = if (p != null && g.tick >= p.until) null else p,
+            pops = g.pops.filter { g.tick - it.at < it.lasts },
+            powers = g.powers.expire(g.tick),
         )
     }
 
@@ -41,7 +40,8 @@ object Progress {
 
     private fun next(g: Game): Game {
         val at = g.clearedAt
-        if (at == null || g.tick - at < PAUSE || g.towing) return g
+        val pause = if (Waves.boss(g.wave)) QUEEN_PAUSE else PAUSE
+        if (at == null || g.tick - at < pause || g.towing) return g
         val n = g.wave + 1
         return begin(g, n).hear(if (Waves.boss(n)) Happened.BOSS else Happened.WAVE)
     }
@@ -56,7 +56,11 @@ object Progress {
 
     private val FIRST_DIVE = Field.ticks(5f)
     private val PAUSE = Field.ticks(2.5f)
+
+    /** After a queen: her blast plays out before the next wave flies in. */
+    private val QUEEN_PAUSE = Field.ticks(4.5f)
     val POP_TICKS: Long = Field.ticks(1f)
+    val BLAST_TICKS: Long = Field.ticks(3f)
     private val BEAT_SLOW = Field.ticks(0.9f)
     private val BEAT_QUICK = Field.ticks(0.3f)
 }

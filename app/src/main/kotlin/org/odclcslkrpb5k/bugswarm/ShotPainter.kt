@@ -69,22 +69,27 @@ class ShotPainter(private val art: Art) {
         }
     }
 
-    /** Her shield bubble (when she has it), the drone's place, and the ring of time left. */
+    /**
+     * Her shield bubble (when she has it), and a ring for each power-up she has, one inside the
+     * other, each running down as its time does.
+     */
     fun power(canvas: Canvas, sc: Screen, g: Game, ship: Pair<Float, Float>) {
-        val p = g.power ?: return
         val (x, y) = ship
-        val color = COLORS.getValue(p.kind)
-        if (p.kind == PowerKind.BUBBLE) {
+        if (g.has(PowerKind.BUBBLE)) {
             val wobble = 1f + WOBBLE * sin(g.tick * WOBBLE_SPEED)
-            art.fill.color = see(color, BUBBLE_ALPHA)
+            art.fill.color = see(COLORS.getValue(PowerKind.BUBBLE), BUBBLE_ALPHA)
             canvas.drawCircle(x, y, sc.u * BUBBLE * wobble, art.fill)
         }
-        val left = (p.until - g.tick).toFloat() / Game.POWER_TICKS
-        val r = sc.u * RING_SIZE
-        box.set(x - r, y - r, x + r, y + r)
-        art.line.color = see(color, RING_ALPHA)
         art.line.strokeWidth = sc.u * RING_WIDTH
-        canvas.drawArc(box, -QUARTER, FULL * left, false, art.line)
+        PowerKind.entries
+            .filter { g.has(it) }
+            .forEachIndexed { n, kind ->
+                val left = (g.powers.until(kind) - g.tick).toFloat() / Game.POWER_TICKS
+                val r = sc.u * (RING_SIZE + n * RING_STEP)
+                box.set(x - r, y - r, x + r, y + r)
+                art.line.color = see(COLORS.getValue(kind), RING_ALPHA)
+                canvas.drawArc(box, -QUARTER, FULL * left, false, art.line)
+            }
     }
 
     private companion object {
@@ -111,6 +116,7 @@ class ShotPainter(private val art: Art) {
         const val BUBBLE_ALPHA = 0.3f
         const val RING_SIZE = 1.0f
         const val RING_WIDTH = 0.06f
+        const val RING_STEP = 0.14f
         const val RING_ALPHA = 0.8f
         const val QUARTER = 90f
         const val FULL = 360f

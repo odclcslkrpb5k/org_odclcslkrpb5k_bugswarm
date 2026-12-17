@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.util.Log
 import java.util.concurrent.ConcurrentLinkedQueue
+import org.odclcslkrpb5k.bugswarm.core.Mixer
 import org.odclcslkrpb5k.bugswarm.core.Tone
 import org.odclcslkrpb5k.bugswarm.core.Tones
 
@@ -12,8 +13,10 @@ import org.odclcslkrpb5k.bugswarm.core.Tones
  * Plays the game's [Tones] through one streaming track, mixing every sound that is sounding on a
  * thread of its own, so the game never waits for a sound. (A track per sound ran past the tracks an
  * app may hold once the game had two dozen sounds: some never loaded.) A sound is never cut short;
- * one asked for while [Tones.voices] copies of it sound is skipped. If the track cannot be set up
- * it is logged and the game is silent: it never stops for its sounds. Made on the main thread.
+ * one asked for while [Tones.voices] copies of it sound, or [MOST_AT_ONCE] sounds in all, is
+ * skipped. The sum goes through a [Mixer], which turns it down rather than clip it. If the track
+ * cannot be set up it is logged and the game is silent: it never stops for its sounds. Made on the
+ * main thread.
  */
 class Speaker {
     /** A sound being played, and how far through it is. */
@@ -39,12 +42,15 @@ class Speaker {
         val playing = mutableListOf<Playing>()
         val sum = IntArray(CHUNK)
         val chunk = ShortArray(CHUNK)
+        val mixer = Mixer()
         try {
             out.play()
             while (running) {
                 while (true) {
                     val t = asked.poll() ?: break
-                    if (playing.count { it.tone == t } < Tones.voices(t)) playing += Playing(t)
+                    val room = playing.size < MOST_AT_ONCE
+                    if (room && playing.count { it.tone == t } < Tones.voices(t))
+                        playing += Playing(t)
                 }
                 sum.fill(0)
                 for (p in playing) {
@@ -53,10 +59,7 @@ class Speaker {
                     p.at += n
                 }
                 playing.removeAll { it.at >= it.tone.samples.size }
-                for (i in 0 until CHUNK) {
-                    chunk[i] =
-                        sum[i].coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-                }
+                mixer.mix(sum, chunk, CHUNK)
                 // Blocks until the track has room: that paces the loop.
                 out.write(chunk, 0, CHUNK)
             }
@@ -111,5 +114,8 @@ class Speaker {
 
         /** Samples mixed at a time: about 23 ms, short enough that a sound starts promptly. */
         const val CHUNK = 512
+
+        /** Sounds at once, at most: more only muddied the mix. */
+        const val MOST_AT_ONCE = 10
     }
 }

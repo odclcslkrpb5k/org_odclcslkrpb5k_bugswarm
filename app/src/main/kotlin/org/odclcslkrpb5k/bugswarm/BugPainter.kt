@@ -1,6 +1,7 @@
 package org.odclcslkrpb5k.bugswarm
 
 import android.graphics.Canvas
+import androidx.core.graphics.withRotation
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -11,7 +12,6 @@ import org.odclcslkrpb5k.bugswarm.core.BugModels
 import org.odclcslkrpb5k.bugswarm.core.Field
 import org.odclcslkrpb5k.bugswarm.core.Game
 import org.odclcslkrpb5k.bugswarm.core.Pop
-import org.odclcslkrpb5k.bugswarm.core.Progress
 import org.odclcslkrpb5k.bugswarm.core.Voxels
 
 /**
@@ -39,7 +39,16 @@ class BugPainter(private val art: Art, private val cubes: VoxelPainter) {
         val turn = (b.heading / TURN).roundToInt() * TURN
         val near = if (b.flying == org.odclcslkrpb5k.bugswarm.core.Flying.DIVING) NEAR else 1f
         val cube = sc.u * near * if (b.kind.boss) QUEEN_CUBE else CUBE
-        cubes.draw(canvas, model, Voxels.onField(turn), x to y, cube)
+        // Hit without popping, it flinches: a flash, and a queen jolts up and rocks.
+        val flinch = (1f - (tick - b.hitAt).toFloat() / FLINCH_TICKS).coerceIn(0f, 1f)
+        val jolt = if (b.kind.boss) sc.u * JOLT * flinch else 0f
+        val rock = if (b.kind.boss) sin(tick * ROCK_SPEED) * ROCK * flinch else 0f
+        // An angry queen glows red, pulsing.
+        val anger = if (b.angry) ANGER * (1 + sin(tick * ANGER_SPEED)) / 2 else 0f
+        cubes.flash = maxOf(flinch * FLASH, anger)
+        cubes.flashColor = if (flinch * FLASH >= anger) WHITE else ANGRY_RED
+        cubes.draw(canvas, model, Voxels.onField(turn, rock), x to y - jolt, cube)
+        cubes.flash = 0f
     }
 
     /** The stingers' seeds: glowing green, pulsing. */
@@ -58,9 +67,37 @@ class BugPainter(private val art: Art, private val cubes: VoxelPainter) {
     /** Popped bugs: sparkles flying out in the bug's colors and fading, coins tumbling up. */
     fun pops(canvas: Canvas, sc: Screen, g: Game) {
         for (p in g.pops) {
-            val k = (g.tick - p.at).toFloat() / Progress.POP_TICKS
-            sparkles(canvas, sc, p, k)
-            coins(canvas, sc, p, k)
+            val k = (g.tick - p.at).toFloat() / p.lasts
+            when {
+                p.plate >= 0 -> plate(canvas, sc, p, k)
+                p.kind.boss -> Unit
+                else -> {
+                    sparkles(canvas, sc, p, k)
+                    coins(canvas, sc, p, k)
+                }
+            }
+        }
+    }
+
+    /** A queen's armour plate shot off: spinning away from her and falling, with silver sparks. */
+    private fun plate(canvas: Canvas, sc: Screen, p: Pop, k: Float) {
+        val (px, pz) = BugModels.PLATE_AT[p.plate]
+        // She faces down the screen: her model's right is the screen's left.
+        val ox = -px * QUEEN_CUBE
+        val oy = -pz * QUEEN_CUBE
+        val away = if (ox < 0) -1f else 1f
+        val x = sc.x(p.x + ox + away * PLATE_FLY * k)
+        val y = sc.y(p.y + oy + PLATE_RISE * k - PLATE_FALL * k * k)
+        val half = sc.u * PLATE_SIZE * (1 - k * SHRINK / 2)
+        canvas.withRotation(k * PLATE_SPIN * away, x, y) {
+            art.fill.color = see(SILVER, 1 - k * k)
+            drawRect(x - half, y - half, x + half, y + half, art.fill)
+        }
+        for (i in 0 until PLATE_SPARKS) {
+            val a = i * 2 * PI.toFloat() / PLATE_SPARKS + p.at
+            val r = sc.u * REACH * k
+            art.fill.color = see(WHITE, 1 - k)
+            canvas.drawCircle(x + cos(a) * r, y + sin(a) * r, sc.u * SPARKLE * (1 - k), art.fill)
         }
     }
 
@@ -96,6 +133,21 @@ class BugPainter(private val art: Art, private val cubes: VoxelPainter) {
         const val CUBE = 0.062f
         const val QUEEN_CUBE = 0.1f
         const val NEAR = 1.12f
+        const val FLINCH_TICKS = 10f
+        const val FLASH = 0.75f
+        const val JOLT = 0.18f
+        const val ROCK = 0.25f
+        const val ROCK_SPEED = 1.3f
+        const val ANGER = 0.35f
+        const val ANGER_SPEED = 0.25f
+        const val ANGRY_RED = 0xFF1744
+        const val SILVER = 0xB0BEC5
+        const val PLATE_SIZE = 0.2f
+        const val PLATE_FLY = 2.5f
+        const val PLATE_RISE = 1.5f
+        const val PLATE_FALL = 4f
+        const val PLATE_SPIN = 540f
+        const val PLATE_SPARKS = 6
         const val GLOW = 0xC6FF00
         const val GLOW_ALPHA = 0.25f
         const val GLOW_SIZE = 0.55f

@@ -6,6 +6,7 @@ import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.core.graphics.withTranslation
 import org.odclcslkrpb5k.bugswarm.adapters.Speaker
 import org.odclcslkrpb5k.bugswarm.adapters.TiltSensor
 import org.odclcslkrpb5k.bugswarm.core.Controls
@@ -13,7 +14,6 @@ import org.odclcslkrpb5k.bugswarm.core.Field
 import org.odclcslkrpb5k.bugswarm.core.Game
 import org.odclcslkrpb5k.bugswarm.core.Happened
 import org.odclcslkrpb5k.bugswarm.core.Mode
-import org.odclcslkrpb5k.bugswarm.core.PowerKind
 import org.odclcslkrpb5k.bugswarm.core.Sensitivity
 import org.odclcslkrpb5k.bugswarm.core.Session
 import org.odclcslkrpb5k.bugswarm.core.Tilt
@@ -39,6 +39,7 @@ class GameView(context: Context) :
     private val shots = ShotPainter(art)
     private val sky = SkyPainter(art)
     private val tow = TowPainter(art, cubes, ship)
+    private val blast = BlastPainter(art, cubes)
     private val hud = Hud(art, icons)
     private val start = StartPainter(art, bugs, icons)
     private val hints = HintPainter(art, icons)
@@ -133,24 +134,33 @@ class GameView(context: Context) :
         }
         val g = s.game
         val sc = Screen(canvas.width.toFloat(), canvas.height.toFloat())
+        val (dx, dy) = blast.shake(sc, g)
+        canvas.withTranslation(dx, dy) { field(this, sc, s) }
+        blast.flash(canvas, g)
+    }
+
+    /** Everything on the field (shaken together by a queen's blast). */
+    private fun field(canvas: Canvas, sc: Screen, s: Session) {
+        val g = s.game
         bugs.bugs(canvas, sc, g)
         shots.drops(canvas, sc, g)
         shots.shots(canvas, sc, g)
         bugs.seeds(canvas, sc, g)
         if (g.towing) tow.draw(canvas, sc, g) else her(canvas, sc, g)
         bugs.pops(canvas, sc, g)
+        blast.draw(canvas, sc, g)
         hud.draw(canvas, sc, g, Best(best, beaten = g.score > bestBefore))
         hints.draw(canvas, s)
     }
 
-    /** Her ship (flickering in its guard after a hit), her drone, her power-up's ring. */
+    /** Her ship (flickering in its guard after a hit), her sidekicks, her power-ups' rings. */
     private fun her(canvas: Canvas, sc: Screen, g: Game) {
         val at = shipAt(sc, g)
         val guarded = g.tick < g.guardUntil && (g.tick / FLICKER) % 2 == 0L
         if (!guarded) ship.draw(canvas, at, sc.u * SHIP, g.bank, g.tick)
-        if (g.has(PowerKind.DRONE)) {
-            val drone = sc.x(g.droneX) to sc.y(Field.SHIP_Y - DRONE_BACK)
-            ship.draw(canvas, drone, sc.u * SHIP * DRONE, g.bank, g.tick)
+        for (x in g.sidekicks) {
+            val at2 = sc.x(x) to sc.y(Field.SHIP_Y - SIDEKICK_BACK)
+            ship.draw(canvas, at2, sc.u * SHIP * SIDEKICK, g.bank, g.tick)
         }
         shots.power(canvas, sc, g, at)
     }
@@ -177,6 +187,7 @@ class GameView(context: Context) :
                 Happened.BEAT -> Tones.BEAT
             }
         speaker.play(tone)
+        if (h == Happened.BOSS_DOWN) speaker.play(Tones.BLAST)
     }
 
     /** The view is gone for good: its sounds are let go. */
@@ -241,8 +252,8 @@ class GameView(context: Context) :
         /** How long a parent holds the sensitivity button to reset the hints. */
         const val RESET_MILLIS: Long = 3_000L
         private const val SHIP = 1.15f
-        private const val DRONE = 0.5f
-        private const val DRONE_BACK = 0.3f
+        private const val SIDEKICK = 0.5f
+        private const val SIDEKICK_BACK = 0.3f
         private const val FLICKER = 4L
         private const val NANOS_PER_SECOND = 1e9
         private const val TICK_NANOS = (NANOS_PER_SECOND / 60).toLong()

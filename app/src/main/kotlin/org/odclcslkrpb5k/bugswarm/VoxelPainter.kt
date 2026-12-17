@@ -28,10 +28,17 @@ class VoxelPainter(private val art: Art) {
                 size > KEPT
         }
 
+    /** How far every cube is washed towards [flashColor] (0 none, 1 all): a bug flinching. */
+    var flash: Float = 0f
+    var flashColor: Int = WHITE
+
+    /** The cubes of [model] turned to [view], kept. */
+    fun placed(model: List<Voxel>, view: View): List<Placed> =
+        placed.getOrPut(Key(model, view)) { Voxels.place(model, view) }
+
     /** [model] turned to [view], its middle at ([cx], [cy]), [u] pixels a cube. */
     fun draw(canvas: Canvas, model: List<Voxel>, view: View, at: Pair<Float, Float>, u: Float) {
-        val cubes = placed.getOrPut(Key(model, view)) { Voxels.place(model, view) }
-        draw(canvas, cubes, at, u)
+        draw(canvas, placed(model, view), at, u)
     }
 
     /** [cubes] already placed, their middle at [at], [u] pixels a cube. */
@@ -43,7 +50,8 @@ class VoxelPainter(private val art: Art) {
         val (cx, cy) = at
         for (p in cubes) {
             val light = DARKEST + (1 - DARKEST) * (p.near - far) / span
-            art.fill.color = shade(Sprites.PALETTE.getValue(p.color), light)
+            val shaded = shade(Sprites.PALETTE.getValue(p.color), light)
+            art.fill.color = if (flash > 0f) wash(shaded, flashColor, flash) else shaded
             val x = cx + p.x * u
             val y = cy - p.y * u
             canvas.drawRect(x - half, y - half, x + half, y + half, art.fill)
@@ -57,8 +65,17 @@ class VoxelPainter(private val art: Art) {
             return (color and ALPHA_MASK) or channel(RED) or channel(GREEN) or channel(0)
         }
 
-        /** How many ways a model turns, for keeping: headings are rounded to these. */
-        const val TURNS = 64
+        /** [color] washed [k] of the way towards [to]. */
+        fun wash(color: Int, to: Int, k: Float): Int {
+            fun channel(shift: Int): Int {
+                val a = (color ushr shift) and BYTE
+                val b = (to ushr shift) and BYTE
+                return (a + ((b - a) * k).toInt()) shl shift
+            }
+            return (color and ALPHA_MASK) or channel(RED) or channel(GREEN) or channel(0)
+        }
+
+        const val WHITE = 0xFFFFFF
         const val KEPT = 400
         const val LOAD = 0.75f
         const val PRIME = 31

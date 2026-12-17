@@ -8,8 +8,45 @@ enum class PowerKind {
     DRONE,
 }
 
-/** A power-up she has, until the tick [until]. */
-data class Power(val kind: PowerKind, val until: Long)
+/**
+ * Her power-ups, which add up: spread shot, rapid fire and the bubble each until a tick (taking one
+ * again starts its time afresh); sidekicks one for each taken, each until its own tick, up to
+ * [MOST_SIDEKICKS]. Everything she has fires the way she does: a sidekick with her rapid spread
+ * fires a rapid spread too.
+ */
+data class Powers(
+    val spreadUntil: Long = 0,
+    val rapidUntil: Long = 0,
+    val bubbleUntil: Long = 0,
+    val sidekicks: List<Long> = emptyList(),
+) {
+    /** Until when she has [kind] (for sidekicks, the last to go), or 0. */
+    fun until(kind: PowerKind): Long =
+        when (kind) {
+            PowerKind.SPREAD -> spreadUntil
+            PowerKind.RAPID -> rapidUntil
+            PowerKind.BUBBLE -> bubbleUntil
+            PowerKind.DRONE -> sidekicks.maxOrNull() ?: 0
+        }
+
+    /** With [kind] taken at [tick]. */
+    fun take(kind: PowerKind, tick: Long): Powers {
+        val until = tick + Hits.POWER_TICKS
+        return when (kind) {
+            PowerKind.SPREAD -> copy(spreadUntil = until)
+            PowerKind.RAPID -> copy(rapidUntil = until)
+            PowerKind.BUBBLE -> copy(bubbleUntil = until)
+            PowerKind.DRONE -> copy(sidekicks = (sidekicks + until).takeLast(MOST_SIDEKICKS))
+        }
+    }
+
+    /** Without the sidekicks whose time is up at [tick]. */
+    fun expire(tick: Long): Powers = copy(sidekicks = sidekicks.filter { it > tick })
+
+    companion object {
+        const val MOST_SIDEKICKS: Int = 4
+    }
+}
 
 /** One of her shots, flying up (drifting [vx] across, for a spread). */
 data class Shot(val x: Float, val y: Float, val vx: Float = 0f)
@@ -58,7 +95,7 @@ enum class Happened {
 /**
  * A game, stepped a tick at a time from its [seed]: her ship's place ([x]) and lean ([bank]), her
  * shots, the swarm ([bugs], wave [wave], its [cols] columns, [count] bugs when it began), the
- * stingers' seeds, power-ups falling and hers ([power]), her [shield] (three hits; the third tows
+ * stingers' seeds, power-ups falling and hers ([powers]), her [shield] (three hits; the third tows
  * her away and back, [towSince]), her [score]. No game over: waves keep coming, a queen every
  * fourth, and the wave after a tow is calmer ([calmThrough]). [heard] is what this tick did.
  */
@@ -77,7 +114,7 @@ data class Game(
     val seeds: List<Seed> = emptyList(),
     val drops: List<Drop> = emptyList(),
     val pops: List<Pop> = emptyList(),
-    val power: Power? = null,
+    val powers: Powers = Powers(),
     val shield: Int = SHIELD,
     val guardUntil: Long = 0,
     val towSince: Long? = null,
@@ -99,14 +136,11 @@ data class Game(
         get() = towSince != null
 
     /** Whether she has the power-up [kind] now. */
-    fun has(kind: PowerKind): Boolean {
-        val p = power
-        return p != null && p.kind == kind && tick < p.until
-    }
+    fun has(kind: PowerKind): Boolean = tick < powers.until(kind)
 
-    /** Where her helper drone flies (when she has one). */
-    val droneX: Float
-        get() = Arms.droneX(this)
+    /** Where her sidekicks fly: beside her, out to each side in turn, inside the screen. */
+    val sidekicks: List<Float>
+        get() = powers.sidekicks.filter { it > tick }.indices.map { Arms.sidekickX(this, it) }
 
     /** [h] heard this tick. */
     fun hear(h: Happened): Game = copy(heard = heard + h)
@@ -126,7 +160,8 @@ data class Game(
         /** How long a power-up lasts. */
         val POWER_TICKS: Long = Hits.POWER_TICKS
 
-        /** Wave 1 setting off. */
-        fun start(seed: Long): Game = Progress.begin(Game(seed), 1)
+        /** Wave [wave] (the first, but for the emulator scenarios) setting off. */
+        fun start(seed: Long, wave: Int = 1): Game =
+            Progress.begin(Game(seed), wave.coerceAtLeast(1))
     }
 }

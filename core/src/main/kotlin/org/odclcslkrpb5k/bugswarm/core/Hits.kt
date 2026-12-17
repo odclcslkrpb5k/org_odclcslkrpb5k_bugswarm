@@ -56,12 +56,13 @@ internal object Hits {
         val b = t.bugs[i]
         when {
             b.plates > 0 -> {
-                t.bugs[i] = b.copy(plates = b.plates - 1)
+                t.bugs[i] = b.copy(plates = b.plates - 1, hitAt = t.g.tick)
                 t.score += PLATE_POINTS
+                t.pops += Pop(b.kind, b.x, b.y, t.g.tick, plate = b.plates - 1)
                 t.heard += Happened.CLANK
             }
             b.hits > 1 -> {
-                t.bugs[i] = b.copy(hits = b.hits - 1)
+                t.bugs[i] = b.copy(hits = b.hits - 1, hitAt = t.g.tick)
                 t.heard += Happened.CLANK
             }
             else -> popped(t, i)
@@ -129,7 +130,7 @@ internal object Hits {
                         towSince = g.tick,
                         score = (g.score - TOW_COST).coerceAtLeast(0),
                         calmThrough = g.wave + 1,
-                        power = null,
+                        powers = Powers(),
                         shots = emptyList(),
                         tows = g.tows + 1,
                     )
@@ -140,7 +141,7 @@ internal object Hits {
     private fun take(g: Game): Game {
         if (g.towing) return g
         val got = g.drops.firstOrNull { near(g, it.x, it.y, DROP_SIZE) } ?: return g
-        return g.copy(drops = g.drops - got, power = Power(got.kind, g.tick + POWER_TICKS))
+        return g.copy(drops = g.drops - got, powers = g.powers.take(got.kind, g.tick))
             .hear(Happened.PICKED)
     }
 

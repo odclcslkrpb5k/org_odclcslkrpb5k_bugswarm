@@ -1,0 +1,1 @@
+sed -i 's|val wanted = if (peak > LIMIT) LIMIT.toFloat() / peak else 1f|val wanted = 1f|' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Mixer.kt

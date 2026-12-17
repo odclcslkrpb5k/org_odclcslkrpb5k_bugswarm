@@ -1,0 +1,1 @@
+sed -i 's/get() = kind.boss \&\& hits \* 2 <= kind.hits/get() = kind.boss \&\& hits < 0/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Bugs.kt

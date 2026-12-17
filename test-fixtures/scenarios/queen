@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# A queen's wave (launched at wave 4, seed 2: the queen in armour and six moths). Her strength bar
+# shows at the top. Her ship sits in the middle firing (a finger held) as she sways across above
+# it; she falls within the minute, and her blast shows (shockwaves, fireballs, her cubes flying).
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+GREEN="102 187 106"
+MAGENTA="216 27 96"
+failed=0
+tilt 0 0 9.8
+adb shell am start -W -n $pkg/.MainActivity --el seed 2 --ei wave 4 >/dev/null
+wait_for "the start screen's play button" in_box 900 720 1040 820 $GREEN
+tap 960 770
+bar() { in_box 665 112 705 130 $MAGENTA; }
+watch_for 30 bar || { echo "scenario: no queen's strength bar on wave 4"; failed=1; }
+capture queen-arrives
+hold 1500 700 60000 &
+holding=$!
+gone() { ! bar; }
+if watch_for 70 gone; then
+  capture queen-blast
+else
+  echo "scenario: the queen did not fall within a minute of fire"
+  failed=1
+fi
+kill "$holding" 2>/dev/null || true
+no_errors || failed=1
+[ "$failed" -eq 0 ] || exit 1
+echo "scenario queen: wave 4 brings the queen and her bar; under fire she falls in a blast"

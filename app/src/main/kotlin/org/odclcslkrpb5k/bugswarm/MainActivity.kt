@@ -34,7 +34,10 @@ class MainActivity : Activity() {
      * the launcher never sets it, so every game she starts is new.
      */
     private val session by lazy {
-        Session(if (intent.hasExtra(SEED)) intent.getLongExtra(SEED, 0) else Random.nextLong())
+        Session(
+            if (intent.hasExtra(SEED)) intent.getLongExtra(SEED, 0) else Random.nextLong(),
+            intent.getIntExtra(WAVE, 1),
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,6 +108,9 @@ class MainActivity : Activity() {
 
         /** `adb shell am start -n org.odclcslkrpb5k.bugswarm/.MainActivity --el seed 7` */
         const val SEED = "seed"
+
+        /** `--ei wave 4`: begin at that wave (the scenarios, to meet a queen). */
+        const val WAVE = "wave"
 
         /** The one thread that reads and writes the best score, in the order asked. */
         val disk: ExecutorService = Executors.newSingleThreadExecutor()

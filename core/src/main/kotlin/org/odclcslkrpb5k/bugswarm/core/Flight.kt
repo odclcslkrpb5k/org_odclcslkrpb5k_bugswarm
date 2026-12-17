@@ -11,7 +11,7 @@ internal object Flight {
     /** Where [b]'s place in the swarm is now. */
     fun home(g: Game, b: Bug): Pair<Float, Float> {
         val t = (g.tick - g.waveSince).toFloat() / Field.RATE
-        if (b.kind.boss) return Field.WIDTH / 2 + sin(t * QUEEN_SWAY_SPEED) * QUEEN_SWAY to QUEEN_Y
+        if (b.kind.boss) return Field.WIDTH / 2 + sin(b.sway) * QUEEN_SWAY to QUEEN_Y
         val x =
             Field.WIDTH / 2 + (b.col - (g.cols - 1) / 2f) * SPACING_X + sin(t * SWAY_SPEED) * SWAY
         val down = ((g.tick - g.waveSince) / STEP_TICKS * STEP).coerceAtMost(LOWEST)
@@ -21,7 +21,10 @@ internal object Flight {
     /** Every bug moved a tick along its flight; mites that dived past her are gone. */
     fun fly(g: Game): Game = g.copy(bugs = g.bugs.mapNotNull { move(g, it) })
 
-    private fun move(g: Game, b: Bug): Bug? {
+    private fun move(g: Game, bug: Bug): Bug? {
+        // A queen's sway runs on from where it was, quicker when she is angry (never a jump).
+        val speed = if (bug.angry) QUEEN_SWAY_SPEED * ANGRY else QUEEN_SWAY_SPEED
+        val b = if (bug.kind.boss) bug.copy(sway = bug.sway + speed * Field.DT) else bug
         val (hx, hy) = home(g, b)
         return when (b.flying) {
             Flying.ENTERING -> entering(g, b, hx, hy)
@@ -82,6 +85,9 @@ internal object Flight {
     private const val QUEEN_SWAY = 4.5f
     private const val QUEEN_SWAY_SPEED = 0.45f
     const val QUEEN_Y: Float = 7.9f
+
+    /** How much faster an angry queen sways and attacks. */
+    const val ANGRY: Float = 1.7f
     private val ENTER_TICKS = Field.ticks(2.6f)
     private val RETURN_TICKS = Field.ticks(1.6f)
     private const val DIVE_SECONDS = 3.2f

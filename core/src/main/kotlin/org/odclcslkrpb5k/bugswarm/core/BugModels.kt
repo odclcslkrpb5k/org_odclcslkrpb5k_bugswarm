@@ -233,7 +233,9 @@ object BugModels {
 
     /** A plate of a queen's armour, and where the six sit (across, along the body). */
     private val PLATE = Sprite("plate", listOf("sSSs", "SSSS", "SSSS", "sSSs"))
-    private val PLATE_AT = listOf(-6f to 2f, 6f to 2f, -7f to -2f, 7f to -2f, -4f to -5f, 4f to -5f)
+    /** Where a queen's armour plates sit on her (across, along her body), in cubes. */
+    val PLATE_AT: List<Pair<Float, Float>> =
+        listOf(-6f to 2f, 6f to 2f, -7f to -2f, 7f to -2f, -4f to -5f, 4f to -5f)
 
     private val SHAPES: Map<BugKind, Shape> =
         mapOf(

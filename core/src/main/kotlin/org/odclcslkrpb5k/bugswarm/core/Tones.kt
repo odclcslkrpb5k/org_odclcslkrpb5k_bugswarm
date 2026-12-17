@@ -143,6 +143,18 @@ object Tones {
     val BOSS: Tone =
         Tone("boss", notes(listOf(Note(55.0, 1.4, to = 110.0, wave = Wave.ROAR, wobble = 4.0))))
 
+    /** A queen's blast: a deep boom, crackling as it falls away. */
+    val BLAST: Tone =
+        Tone(
+            "blast",
+            notes(
+                listOf(
+                    Note(90.0, 0.5, to = 40.0, wave = Wave.ROAR, wobble = 10.0),
+                    Note(900.0, 1.6, to = 120.0, wave = Wave.NOISE),
+                )
+            ),
+        )
+
     val ALL: List<Tone> =
         listOf(
             FIRE,
@@ -163,6 +175,7 @@ object Tones {
             BLOCKED,
             WAVE,
             BOSS,
+            BLAST,
         )
 
     /**
@@ -170,7 +183,13 @@ object Tones {
      * clicks); one asked for while all its copies sound is skipped. Shots and pops come close
      * together, so they have three; the rest two.
      */
-    fun voices(tone: Tone): Int = if (tone == FIRE || tone == POP || tone == ENEMY_FIRE) BUSY else 2
+    fun voices(tone: Tone): Int =
+        when (tone) {
+            POP,
+            ENEMY_FIRE -> BUSY
+            BLAST -> 1
+            else -> 2
+        }
 
     /**
      * A note of [seconds], sliding from [hertz] to [to], [wobble] hertz up and down around that

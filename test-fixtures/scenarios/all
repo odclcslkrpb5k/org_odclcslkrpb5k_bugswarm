@@ -7,7 +7,7 @@ dir=$(dirname "$0")
 # fail a scenario: no_errors reads them from the log), and its unneeded launcher is switched off.
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
-for s in play; do
+for s in play queen; do
   adb shell pm clear org.odclcslkrpb5k.bugswarm >/dev/null
   adb logcat -c
   bash "$dir/$s"

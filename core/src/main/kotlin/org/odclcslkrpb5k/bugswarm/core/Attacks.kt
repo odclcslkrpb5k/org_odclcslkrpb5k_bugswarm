@@ -80,7 +80,8 @@ internal object Attacks {
     private fun queens(g: Game): Game {
         val q = g.bugs.firstOrNull { it.kind.boss && it.flying == Flying.HOME }
         if (q == null || g.tick < g.nextLaunch) return g
-        val next = g.copy(nextLaunch = g.tick + Field.ticks(QUEEN_EVERY / Waves.pace(g)))
+        val every = QUEEN_EVERY / Waves.pace(g) / if (q.angry) Flight.ANGRY else 1f
+        val next = g.copy(nextLaunch = g.tick + Field.ticks(every))
         if (q.kind == BugKind.ARMORED_QUEEN) {
             val two = listOf(seed(g, q.x - SPLAY, q.y - 1), seed(g, q.x + SPLAY, q.y - 1))
             return next.copy(seeds = g.seeds + two).hear(Happened.SEED)

@@ -1,1 +1,1 @@
-sed -i 's/listOf(Shot(g.x, nose, -SPREAD_VX), Shot(g.x, nose), Shot(g.x, nose, SPREAD_VX))/listOf(Shot(g.x, nose))/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Arms.kt
+sed -i 's/if (spread) listOf(Shot(x, y, -SPREAD_VX), Shot(x, y), Shot(x, y, SPREAD_VX))/if (spread) listOf(Shot(x, y))/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Arms.kt
