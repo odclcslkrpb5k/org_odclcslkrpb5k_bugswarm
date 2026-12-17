@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bug Swarm's icon: a moth of the swarm in her ship's sights (our own pixel art). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FF4DD0E1"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M54,25a29,29 0,1 1,-0.01 0zM54,19v9M54,80v9M19,54h9M80,54h9" />
+    <path
+        android:fillColor="#FF1A1A2E"
+        android:pathData="M39.6,35.8h2.4v2.4h-2.4zM66,35.8h2.4v2.4h-2.4zM42,38.2h2.4v2.4h-2.4zM63.6,38.2h2.4v2.4h-2.4zM44.4,40.6h2.4v2.4h-2.4zM61.2,40.6h2.4v2.4h-2.4zM37.2,50.2h4.8v2.4h-4.8zM66,50.2h4.8v2.4h-4.8z" />
+    <path
+        android:fillColor="#FF9575CD"
+        android:pathData="M32.4,43h7.2v2.4h-7.2zM68.4,43h7.2v2.4h-7.2zM30,45.4h12v2.4h-12zM66,45.4h12v2.4h-12zM30,47.8h4.8v2.4h-4.8zM42,47.8h2.4v2.4h-2.4zM63.6,47.8h2.4v2.4h-2.4zM73.2,47.8h4.8v2.4h-4.8zM30,50.2h2.4v2.4h-2.4zM44.4,50.2h2.4v2.4h-2.4zM61.2,50.2h2.4v2.4h-2.4zM75.6,50.2h2.4v2.4h-2.4zM30,52.6h4.8v2.4h-4.8zM42,52.6h7.2v2.4h-7.2zM58.8,52.6h7.2v2.4h-7.2zM73.2,52.6h4.8v2.4h-4.8zM30,55h19.2v2.4h-19.2zM51.6,55h4.8v2.4h-4.8zM58.8,55h19.2v2.4h-19.2zM32.4,57.4h19.2v2.4h-19.2zM56.4,57.4h19.2v2.4h-19.2zM34.8,59.8h2.4v2.4h-2.4zM39.6,59.8h28.8v2.4h-28.8zM70.8,59.8h2.4v2.4h-2.4zM37.2,62.2h12v2.4h-12zM51.6,62.2h4.8v2.4h-4.8zM58.8,62.2h12v2.4h-12zM39.6,64.6h9.6v2.4h-9.6zM51.6,64.6h4.8v2.4h-4.8zM58.8,64.6h9.6v2.4h-9.6zM42,67h9.6v2.4h-9.6zM56.4,67h9.6v2.4h-9.6zM44.4,69.4h4.8v2.4h-4.8zM58.8,69.4h4.8v2.4h-4.8z" />
+    <path
+        android:fillColor="#FF5E35B1"
+        android:pathData="M46.8,43h14.4v2.4h-14.4zM44.4,45.4h2.4v2.4h-2.4zM49.2,45.4h9.6v2.4h-9.6zM61.2,45.4h2.4v2.4h-2.4zM34.8,47.8h2.4v2.4h-2.4zM44.4,47.8h19.2v2.4h-19.2zM70.8,47.8h2.4v2.4h-2.4zM32.4,50.2h2.4v2.4h-2.4zM46.8,50.2h14.4v2.4h-14.4zM73.2,50.2h2.4v2.4h-2.4zM34.8,52.6h2.4v2.4h-2.4zM49.2,52.6h9.6v2.4h-9.6zM70.8,52.6h2.4v2.4h-2.4zM49.2,55h2.4v2.4h-2.4zM56.4,55h2.4v2.4h-2.4zM51.6,57.4h4.8v2.4h-4.8zM37.2,59.8h2.4v2.4h-2.4zM68.4,59.8h2.4v2.4h-2.4zM49.2,62.2h2.4v2.4h-2.4zM56.4,62.2h2.4v2.4h-2.4zM49.2,64.6h2.4v2.4h-2.4zM56.4,64.6h2.4v2.4h-2.4zM51.6,67h4.8v2.4h-4.8zM51.6,69.4h4.8v2.4h-4.8zM51.6,71.8h4.8v2.4h-4.8z" />
+    <path
+        android:fillColor="#FFFFD54F"
+        android:pathData="M46.8,45.4h2.4v2.4h-2.4zM58.8,45.4h2.4v2.4h-2.4zM37.2,47.8h4.8v2.4h-4.8zM66,47.8h4.8v2.4h-4.8zM34.8,50.2h2.4v2.4h-2.4zM42,50.2h2.4v2.4h-2.4zM63.6,50.2h2.4v2.4h-2.4zM70.8,50.2h2.4v2.4h-2.4zM37.2,52.6h4.8v2.4h-4.8zM66,52.6h4.8v2.4h-4.8z" />
+</vector>

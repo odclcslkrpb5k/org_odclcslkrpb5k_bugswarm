@@ -1,0 +1,1 @@
+sed -i 's/if (!c.firing || g.tick < g.nextShot) return g/if (c.firing || g.tick < g.nextShot) return g/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Arms.kt

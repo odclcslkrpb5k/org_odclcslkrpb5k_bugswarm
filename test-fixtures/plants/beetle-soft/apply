@@ -1,0 +1,1 @@
+sed -i 's/private const val BEETLE_HITS = 2/private const val BEETLE_HITS = 1/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Bugs.kt

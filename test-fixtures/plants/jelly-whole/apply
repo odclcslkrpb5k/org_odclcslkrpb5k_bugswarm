@@ -1,0 +1,1 @@
+sed -i 's/if (b.kind == BugKind.JELLY) {/if (b.kind == BugKind.MITE) {/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hits.kt

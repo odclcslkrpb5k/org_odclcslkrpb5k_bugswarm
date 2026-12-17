@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bug Swarm's icon: a moth of the swarm in her ship's sights (our own pixel art). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M54,25a29,29 0,1 1,-0.01 0zM54,19v9M54,80v9M19,54h9M80,54h9" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39.6,35.8h2.4v2.4h-2.4zM66,35.8h2.4v2.4h-2.4zM42,38.2h2.4v2.4h-2.4zM63.6,38.2h2.4v2.4h-2.4zM44.4,40.6h2.4v2.4h-2.4zM61.2,40.6h2.4v2.4h-2.4zM32.4,43h7.2v2.4h-7.2zM46.8,43h14.4v2.4h-14.4zM68.4,43h7.2v2.4h-7.2zM30,45.4h12v2.4h-12zM44.4,45.4h19.2v2.4h-19.2zM66,45.4h12v2.4h-12zM30,47.8h48v2.4h-48zM30,50.2h48v2.4h-48zM30,52.6h48v2.4h-48zM30,55h48v2.4h-48zM32.4,57.4h43.2v2.4h-43.2zM34.8,59.8h38.4v2.4h-38.4zM37.2,62.2h33.6v2.4h-33.6zM39.6,64.6h28.8v2.4h-28.8zM42,67h24v2.4h-24zM44.4,69.4h4.8v2.4h-4.8zM51.6,69.4h4.8v2.4h-4.8zM58.8,69.4h4.8v2.4h-4.8zM51.6,71.8h4.8v2.4h-4.8z" />
+</vector>

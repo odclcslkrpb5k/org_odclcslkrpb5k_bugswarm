@@ -1,0 +1,1 @@
+sed -i 's/val GUARD: Long = Field.ticks(1.5f)/val GUARD: Long = Field.ticks(0f)/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hits.kt

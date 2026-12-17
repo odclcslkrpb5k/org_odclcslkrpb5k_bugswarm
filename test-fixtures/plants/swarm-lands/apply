@@ -1,0 +1,1 @@
+sed -i 's/private const val LOWEST = 1.5f/private const val LOWEST = 7f/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Flight.kt

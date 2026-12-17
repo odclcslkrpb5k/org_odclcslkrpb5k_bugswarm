@@ -1,0 +1,1 @@
+sed -i 's/if (b.kind == BugKind.MITE) return null/if (b.kind != BugKind.ARMORED_QUEEN) return null/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Flight.kt

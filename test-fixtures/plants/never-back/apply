@@ -1,0 +1,1 @@
+sed -i 's/age >= TICKS ->/age >= TICKS * 100 ->/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Progress.kt

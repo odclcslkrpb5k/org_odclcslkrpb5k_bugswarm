@@ -1,0 +1,1 @@
+sed -i 's/fun boss(n: Int): Boolean = n % BOSS_EVERY == 0/fun boss(n: Int): Boolean = n % BOSS_EVERY == -1/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Waves.kt

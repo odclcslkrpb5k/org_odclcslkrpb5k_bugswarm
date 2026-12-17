@@ -1,0 +1,1 @@
+sed -i 's/fun calm(g: Game): Boolean = g.wave <= g.calmThrough/fun calm(g: Game): Boolean = g.wave < 0/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Waves.kt

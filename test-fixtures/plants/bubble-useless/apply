@@ -1,0 +1,1 @@
+sed -i 's/g.has(PowerKind.BUBBLE) -> g.hear(Happened.BLOCKED)/g.has(PowerKind.DRONE) -> g.hear(Happened.BLOCKED)/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hits.kt

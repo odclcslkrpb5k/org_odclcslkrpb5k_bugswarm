@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Bug Swarm from the start screen (seed 1, launched with the seed extra): the play button and the
+# tilt sensitivity button (two bars of three lit: normal; a tap lights the third). A tap on play
+# brings in the first wave (moths above, beetles below) to the top of the screen, her ship at the
+# bottom middle. A finger held anywhere fires bolts up from her ship; tilting the tablet right (the
+# sensor's x towards -g) steers her to the right.
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+GREEN="102 187 106"
+GOLD="255 213 79"
+BLUE="66 165 245"
+TEAL="38 166 154"
+VIOLET="149 117 205"
+failed=0
+level=(0 0 9.8)
+tilt "${level[@]}"
+adb shell am start -W -n $pkg/.MainActivity --el seed 1 >/dev/null
+wait_for "the start screen's play button" in_box 900 720 1040 820 $GREEN
+capture play-start
+
+# The sensitivity button, bottom right: the third bar dark (normal); a tap lights it (quick); two
+# more go round to normal again (gentle, then normal).
+colored 1855 1120 $GOLD && { echo "scenario: the sensitivity starts quick, not normal"; failed=1; }
+colored 1830 1120 $GOLD || { echo "scenario: no sensitivity button"; failed=1; }
+tap 1770 1100
+watch_for 10 colored 1855 1120 $GOLD || { echo "scenario: a tap on the button did not make tilt quicker"; failed=1; }
+capture play-quick
+tap 1770 1100
+sleep 1
+tap 1770 1100
+watch_for 10 colored 1830 1120 $GOLD || { echo "scenario: the button did not go round to normal"; failed=1; }
+
+tap 960 770
+playing() { ! in_box 900 720 1040 820 $GREEN; }
+watch_for 10 playing || { echo "scenario: a tap on play did not begin"; failed=1; }
+swarm() { in_box 250 150 1670 360 $TEAL && in_box 250 130 1670 240 $VIOLET; }
+watch_for 30 swarm || { echo "scenario: the first wave (beetles under moths) did not fly in"; failed=1; }
+capture play-swarm
+watch_for 10 in_box 860 1000 1060 1110 $BLUE || { echo "scenario: her ship is not at the bottom middle"; failed=1; }
+
+# Hold a finger (on the right, clear of her ship) for four seconds: bolts fly up from her ship.
+hold 1500 700 4000 &
+holding=$!
+bolts() { bright_in_box 900 450 1020 980 60; }
+watch_for 6 bolts || { echo "scenario: no bolts while a finger is held"; failed=1; }
+capture play-firing
+wait "$holding" || true
+
+# Tilt right: her ship goes to the right side.
+tilt -4 0 9.8
+watch_for 15 in_row 1068 1500 1900 $BLUE || { echo "scenario: tilting right did not steer her right"; failed=1; }
+capture play-right
+tilt "${level[@]}"
+
+no_errors || failed=1
+[ "$failed" -eq 0 ] || exit 1
+echo "scenario play: start screen and sensitivity; play brings in the first wave; holding fires; tilt steers"

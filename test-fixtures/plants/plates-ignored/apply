@@ -1,0 +1,1 @@
+sed -i 's/b.plates > 0 ->/b.plates > 6 ->/' core/src/main/kotlin/org/odclcslkrpb5k/bugswarm/core/Hits.kt
